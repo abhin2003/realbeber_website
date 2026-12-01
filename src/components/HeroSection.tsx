@@ -20,17 +20,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="relative min-h-screen pt-24 pb-16 flex flex-col justify-between overflow-hidden bg-[#F8EEDF]">
-      {/* Subtle organic palm shadow in the top right background matching reference video */}
-      <div className="absolute top-0 right-0 w-[55vw] h-[75vh] palm-shadow" />
+    <section className="relative min-h-screen pt-20 lg:pt-24 pb-16 flex flex-col justify-between overflow-hidden bg-[#ECE2D0]">
+      {/* Single Hero Video: inline 16:9 stage on mobile/tablet, full-bleed 1920x1080 backdrop on desktop */}
+      <div className="relative w-full aspect-video lg:aspect-auto lg:absolute lg:inset-0 z-0 pointer-events-none overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster="/assets/hero-mango-poster.webp"
+          width={1920}
+          height={1080}
+          className="w-full h-full object-cover object-center"
+        >
+          <source src="/assets/hero-mango.mp4" type="video/mp4" />
+          <source src="/assets/hero-mango.webm" type="video/webm" />
+        </video>
+        {/* Seamless cream edge blending across responsive viewports */}
+        <div className="lg:hidden absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#ECE2D0] to-transparent" />
+        <div className="lg:hidden absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#ECE2D0] to-transparent" />
+        <div className="hidden lg:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#ECE2D0]/60 to-transparent" />
+        <div className="hidden lg:block absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#ECE2D0]/40 to-transparent" />
+      </div>
 
-      {/* Floating atmospheric particles */}
-      <div className="absolute top-1/4 left-1/3 w-3 h-3 rounded-full bg-amber-400/40 blur-[1px] animate-pulse" />
-      <div className="absolute top-2/3 right-1/4 w-2 h-2 rounded-full bg-emerald-500/30 blur-[1px] animate-bounce" />
-      <div className="absolute top-1/2 left-1/6 w-2.5 h-2.5 rounded-full bg-orange-400/30" />
+      {/* Seamless bottom blend into Section 02 (#F8EEDF) */}
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F8EEDF] via-[#F8EEDF]/65 to-transparent pointer-events-none z-[1]" />
 
       {/* Main Hero Container Grid */}
-      <div className="max-w-7xl mx-auto px-6 w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+      <div className="max-w-7xl mx-auto px-6 w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10 mt-4 lg:my-auto">
         
         {/* Left Column: Headline, Description & Call To Action */}
         <div className="lg:col-span-4 text-left flex flex-col items-start space-y-6">
@@ -98,16 +116,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </button>
         </div>
 
-        {/* Center Column: Dedicated Hero Animation Container */}
-        <div className="lg:col-span-5 flex items-center justify-center relative">
-          <div className="relative w-full max-w-[480px] aspect-square flex items-center justify-center animate-float-slow">
-            <AssetPlaceholder
-              config={ASSET_SPECS.heroMango}
-              variant="hero-mango"
-              showDevSpec={showDevSpec}
-              className="w-full h-full"
-            />
-          </div>
+        {/* Center Column: Clear Stage for Background Mango Video (Desktop) */}
+        <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative">
+          <div className="w-full min-h-[460px]" />
+
+          {showDevSpec && (
+            <div className="absolute inset-x-0 bottom-0 z-30">
+              <AssetPlaceholder
+                config={ASSET_SPECS.heroMango}
+                showDevSpec={true}
+                customContent={<div className="h-24" />}
+              />
+            </div>
+          )}
         </div>
 
         {/* Right Column: Key Feature Callouts & Social Links */}

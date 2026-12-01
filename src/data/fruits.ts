@@ -106,9 +106,9 @@ export const ASSET_SPECS: Record<string, AssetPlaceholderConfig> = {
     id: 'ASSET-01-HERO-MANGO',
     name: 'Hero Floating Mango Loop',
     type: 'video',
-    recommendedDimensions: '1200 x 1200 px (1:1 Square)',
-    format: 'MP4 (H.265 / ProRes 4444 transparent WebM)',
-    notes: 'Dewy whole mango floating gently with water droplet highlights and golden orbital aura.',
+    recommendedDimensions: '1920 x 1080 px (16:9, 8s loop)',
+    format: 'MP4 (H.264, 1.47 MB) + WebM (VP9, 0.55 MB) + WebP Poster',
+    notes: 'Dewy whole mango floating on cream studio backdrop with palm leaf shadow, water droplets, and 0.5s crossfaded seamless loop.',
   },
   transformationSequence: {
     id: 'ASSET-02-TRANSFORMATION',
