@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FruitWorldsSection } from './components/FruitWorldsSection';
@@ -9,11 +9,14 @@ import { QuickOrderModal } from './components/QuickOrderModal';
 import { CartDrawer } from './components/CartDrawer';
 import { BuildOrderModal } from './components/BuildOrderModal';
 import { OrangeLinearWipe } from './components/OrangeLinearWipe';
+import { InitialLoadingScreen } from './components/InitialLoadingScreen';
 import { FRUITS } from './data/fruits';
 import type { FruitItem } from './types';
 
 export function App() {
   const [showDevSpec] = useState(false);
+  const [isPreloading, setIsPreloading] = useState(true);
+  const [wipeLabel, setWipeLabel] = useState('100% REAL FRUIT');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
   const [selectedFruit, setSelectedFruit] = useState<FruitItem | null>(null);
@@ -21,7 +24,8 @@ export function App() {
   const [activeSection, setActiveSection] = useState('hero');
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [isOrangeWiping, setIsOrangeWiping] = useState(false);
-  const wipeTargetIdRef = useRef<string>('fruit-worlds');
+  const wipeTargetIdRef = useRef<string>('hero-top');
+  const isPreloadingRef = useRef<boolean>(true);
   const [cartItems, setCartItems] = useState<Array<{ fruit: FruitItem; quantity: number }>>([
     { fruit: FRUITS[0], quantity: 1 },
     { fruit: FRUITS[1], quantity: 1 },
@@ -95,27 +99,54 @@ export function App() {
     );
   };
 
-  const handleWipeNavigate = (targetId: string) => {
-    wipeTargetIdRef.current = targetId;
+  // Prevent background scrolling during initial loading screen
+  useEffect(() => {
+    if (!isPreloading) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isPreloading]);
+
+  const handlePreloaderComplete = useCallback(() => {
+    wipeTargetIdRef.current = 'hero-top';
+    setWipeLabel('100% REAL FRUIT');
     setIsOrangeWiping(true);
-  };
+  }, []);
 
-  const handleGetNowNavigation = () => {
+  const handleWipeNavigate = useCallback((targetId: string) => {
+    wipeTargetIdRef.current = targetId;
+    setWipeLabel('FOUR FRUIT WORLDS');
+    setIsOrangeWiping(true);
+  }, []);
+
+  const handleGetNowNavigation = useCallback(() => {
     handleWipeNavigate('fruit-worlds');
-  };
+  }, [handleWipeNavigate]);
 
-  const handleWipeCovered = () => {
+  const handleWipeCovered = useCallback(() => {
+    if (isPreloadingRef.current) {
+      isPreloadingRef.current = false;
+      setIsPreloading(false);
+    }
+
+    if (wipeTargetIdRef.current === 'hero-top') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
     const target = document.getElementById(wipeTargetIdRef.current);
     if (target) {
       const yOffset = wipeTargetIdRef.current === 'fruit-worlds' ? -20 : 0;
       const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
       window.scrollTo({ top: y, behavior: 'instant' });
     }
-  };
+  }, []);
 
-  const handleWipeComplete = () => {
+  const handleWipeComplete = useCallback(() => {
     setIsOrangeWiping(false);
-  };
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-[#F8EEDF] text-[#29231F] selection:bg-[#FFB82E]">
@@ -193,11 +224,17 @@ export function App() {
         onCheckout={() => setIsOrderOpen(true)}
       />
 
+      {/* Initial Pouch Loading Screen */}
+      {isPreloading && (
+        <InitialLoadingScreen onComplete={handlePreloaderComplete} />
+      )}
+
       {/* Horizontal Orange Linear Wipe Transition */}
       <OrangeLinearWipe
         isActive={isOrangeWiping}
         onWipeCovered={handleWipeCovered}
         onWipeComplete={handleWipeComplete}
+        label={wipeLabel}
       />
     </div>
   );

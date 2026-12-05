@@ -5,12 +5,14 @@ interface OrangeLinearWipeProps {
   isActive: boolean;
   onWipeCovered: () => void;
   onWipeComplete: () => void;
+  label?: string;
 }
 
 export const OrangeLinearWipe: React.FC<OrangeLinearWipeProps> = ({
   isActive,
   onWipeCovered,
   onWipeComplete,
+  label = 'FOUR FRUIT WORLDS',
 }) => {
   const [stage, setStage] = useState<'idle' | 'in' | 'covered' | 'out'>('idle');
 
@@ -90,7 +92,7 @@ export const OrangeLinearWipe: React.FC<OrangeLinearWipeProps> = ({
               <div className="flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-white/70" />
                 <span className="text-white font-mono text-xs sm:text-sm uppercase tracking-widest font-extrabold drop-shadow-md">
-                  FOUR FRUIT WORLDS
+                  {label}
                 </span>
                 <span className="w-8 h-[2px] bg-white/70" />
               </div>
