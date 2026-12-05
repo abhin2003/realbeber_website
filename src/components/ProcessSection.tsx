@@ -1,117 +1,128 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Snowflake, Wind, Sparkles } from 'lucide-react';
-import { PROCESS_STEPS, FRUITS, ASSET_SPECS } from '../data/fruits';
-import { ProductPouchMockup } from './ProductPouchMockup';
+import { PROCESS_STEPS, ASSET_SPECS } from '../data/fruits';
 import { DevSpecBadgeDirect } from './DevSpecBadgeDirect';
 
 interface ProcessSectionProps {
   showDevSpec: boolean;
-  onSelectPouch: (fruitId: string) => void;
+  onSelectPouch?: (fruitId: string) => void;
 }
 
 export const ProcessSection: React.FC<ProcessSectionProps> = ({
   showDevSpec,
-  onSelectPouch,
 }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
   const activeStep = PROCESS_STEPS[activeStepIndex];
 
-  return (
-    <section id="process-steps" data-theme="dark" className="relative py-24 bg-[#171514] text-[#F8EEDF] overflow-hidden">
-      {/* Constellation & Orbit Background Lines */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <svg viewBox="0 0 1200 900" className="w-full h-full">
-          <circle cx="350" cy="450" r="280" fill="none" stroke="#F8EEDF" strokeWidth="1" strokeDasharray="6 6" />
-          <circle cx="350" cy="450" r="380" fill="none" stroke="#F8EEDF" strokeWidth="0.8" />
-          {/* Subtle star specks */}
-          <circle cx="150" cy="180" r="1.5" fill="#FFF" />
-          <circle cx="850" cy="120" r="2" fill="#FFF" />
-          <circle cx="700" cy="720" r="1.5" fill="#FFF" />
-          <circle cx="280" cy="780" r="2" fill="#FFF" />
-          <circle cx="980" cy="420" r="2.5" fill="#FFF" />
-        </svg>
-      </div>
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Orbiting Product Pouches & Floating Freeze-Dried Chips */}
-          <div className="lg:col-span-6 flex items-center justify-center relative min-h-[520px]">
+  // Pause video when outside the viewport, keep slowed playbackRate (0.62x), and resume when visible
+  useEffect(() => {
+    const video = videoRef.current;
+    const section = sectionRef.current;
+    if (!video || !section || prefersReducedMotion) return;
+
+    const applySpeed = () => {
+      video.defaultPlaybackRate = 0.62;
+      video.playbackRate = 0.62;
+    };
+
+    applySpeed();
+    video.addEventListener('loadedmetadata', applySpeed);
+    video.addEventListener('play', applySpeed);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          applySpeed();
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(section);
+    return () => {
+      video.removeEventListener('loadedmetadata', applySpeed);
+      video.removeEventListener('play', applySpeed);
+      observer.disconnect();
+    };
+  }, [prefersReducedMotion]);
+
+  return (
+    <section
+      id="process-steps"
+      ref={sectionRef}
+      data-theme="dark"
+      className="relative py-16 lg:py-20 bg-[#0B0B08] text-[#F8EEDF] overflow-hidden"
+    >
+      <div className="max-w-[1720px] mx-auto px-2 sm:px-6 lg:px-10 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* Left / Main Visual Area: Attached Asset 07 Video (1108x830, object-contain, near-black blend) */}
+          <div className="lg:col-span-7 xl:col-span-8 flex items-center justify-center relative">
             {showDevSpec && (
-              <DevSpecBadgeDirect
-                config={ASSET_SPECS.processOrbit}
-                currentStage={`Step ${activeStepIndex + 1}: ${activeStep.title}`}
-              />
+              <div className="absolute inset-x-0 bottom-2 z-30 pointer-events-none">
+                <DevSpecBadgeDirect
+                  config={ASSET_SPECS.processOrbit}
+                  currentStage={`Step ${activeStepIndex + 1}: ${activeStep.title}`}
+                />
+              </div>
             )}
 
-            {/* Orbit container */}
-            <div className="relative w-full max-w-[500px] aspect-square flex items-center justify-center">
-              
-              {/* Outer Orbit Path */}
-              <div className="absolute w-[90%] h-[90%] rounded-full border border-neutral-700/60 pointer-events-none animate-spin-slow" />
-              
-              {/* Central Energy / Vacuum Glow */}
-              <div className="absolute w-48 h-48 rounded-full bg-gradient-to-tr from-amber-500/10 via-cyan-500/15 to-transparent blur-2xl" />
-
-              {/* 4 Floating Product Pouches positioned in orbit */}
-              {/* Mango Pouch (Top-Left) */}
-              <div className="absolute top-4 left-6 z-20 animate-float-gentle">
-                <ProductPouchMockup
-                  fruit={FRUITS[0]}
-                  rotation="-rotate-6"
-                  scale={0.92}
-                  onClick={() => onSelectPouch('mango')}
+            <div className="w-full lg:w-[calc(100%+3.5rem)] lg:-ml-10 max-w-[1120px] aspect-[1108/830] flex items-center justify-center [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_80%,transparent_100%)]">
+              {prefersReducedMotion ? (
+                <img
+                  src="/assets/process-packets-poster.webp"
+                  alt="Four Realbeber freeze-dried fruit packets surrounded by floating fruit chips"
+                  width={1108}
+                  height={830}
+                  loading="lazy"
+                  className="w-full h-full object-contain select-none"
                 />
-              </div>
-
-              {/* Jackfruit Pouch (Top-Right) */}
-              <div className="absolute top-8 right-8 z-10 animate-float-slow">
-                <ProductPouchMockup
-                  fruit={FRUITS[1]}
-                  rotation="rotate-6"
-                  scale={0.88}
-                  onClick={() => onSelectPouch('jackfruit')}
+              ) : (
+                <video
+                  ref={videoRef}
+                  src="/assets/process-packets.mp4"
+                  poster="/assets/process-packets-poster.webp"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  disablePictureInPicture
+                  width={1108}
+                  height={830}
+                  aria-label="Four floating Realbeber freeze-dried fruit pouches with mango chips, banana chips, and chikoo halves"
+                  className="w-full h-full object-contain pointer-events-none select-none"
                 />
-              </div>
-
-              {/* Chikoo Pouch (Bottom-Left) */}
-              <div className="absolute bottom-6 left-10 z-15 animate-float-slow">
-                <ProductPouchMockup
-                  fruit={FRUITS[2]}
-                  rotation="rotate-3"
-                  scale={0.86}
-                  onClick={() => onSelectPouch('chikoo')}
-                />
-              </div>
-
-              {/* Banana Pouch (Bottom-Right) */}
-              <div className="absolute bottom-2 right-12 z-25 animate-float-gentle">
-                <ProductPouchMockup
-                  fruit={FRUITS[3]}
-                  rotation="-rotate-3"
-                  scale={0.9}
-                  onClick={() => onSelectPouch('banana')}
-                />
-              </div>
-
-              {/* Orbiting Freeze-Dried Fruit Chips */}
-              <div className="absolute -top-4 right-1/3 p-2 bg-[#FF8A24] rounded-lg shadow-lg rotate-12 animate-bounce">
-                <span className="text-[10px] font-bold text-white uppercase">Mango Crisp</span>
-              </div>
-              <div className="absolute bottom-16 -left-2 p-2 bg-[#FFF4B8] text-neutral-900 border border-amber-300 rounded-full shadow-lg -rotate-12">
-                <span className="text-[10px] font-bold uppercase">Banana Coin</span>
-              </div>
-              <div className="absolute top-1/2 -right-4 p-2 bg-[#8DB338] text-white rounded-lg shadow-lg rotate-45">
-                <span className="text-[10px] font-bold uppercase">Jackfruit Bulb</span>
-              </div>
+              )}
             </div>
           </div>
 
-          {/* Right Column: The 3 Process Steps Breakdown */}
-          <div className="lg:col-span-6 space-y-8">
+          {/* Right / Content Area: THE PROCESS Heading & 3 Process Steps */}
+          <div className="lg:col-span-5 xl:col-span-4 space-y-6 lg:space-y-7 px-2 sm:px-0">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
                 <span className="text-xs font-mono tracking-widest text-neutral-400 uppercase">
                   Sub-Zero Freeze-Drying Engineering
                 </span>
@@ -121,43 +132,43 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
               </h2>
             </div>
 
-            {/* Interactive Step Cards */}
+            {/* Process Steps */}
             <div className="space-y-4">
               {PROCESS_STEPS.map((step, idx) => {
                 const isActive = activeStepIndex === idx;
 
                 return (
-                  <div
+                  <button
                     key={step.number}
+                    type="button"
                     onClick={() => setActiveStepIndex(idx)}
-                    className={`p-6 rounded-2xl border transition-all duration-300 cursor-pointer ${
+                    className={`w-full text-left p-5 sm:p-6 rounded-2xl border transition-colors duration-200 cursor-pointer ${
                       isActive
-                        ? 'bg-neutral-800/90 border-amber-400/60 shadow-xl shadow-amber-500/10 scale-[1.01]'
-                        : 'bg-neutral-900/50 border-neutral-800 hover:border-neutral-700 opacity-75 hover:opacity-100'
+                        ? 'bg-neutral-900/90 border-amber-400/50'
+                        : 'bg-neutral-900/40 border-neutral-800/80 hover:border-neutral-700 opacity-80 hover:opacity-100'
                     }`}
                   >
                     <div className="flex items-start gap-4">
-                      {/* Step Icon with glowing effects matching video */}
                       <div
-                        className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                           idx === 0
-                            ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30'
                             : idx === 1
-                            ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
-                            : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                            ? 'bg-blue-500/15 text-blue-300 border border-blue-400/30'
+                            : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
                         }`}
                       >
-                        {step.iconType === 'snowflake' && <Snowflake size={24} className="animate-pulse" />}
-                        {step.iconType === 'vacuum' && <Wind size={24} />}
-                        {step.iconType === 'snack' && <Sparkles size={24} />}
+                        {step.iconType === 'snowflake' && <Snowflake size={22} />}
+                        {step.iconType === 'vacuum' && <Wind size={22} />}
+                        {step.iconType === 'snack' && <Sparkles size={22} />}
                       </div>
 
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
                           <h3 className="font-heading font-bold text-lg sm:text-xl text-white">
                             {step.number}. {step.title}
                           </h3>
-                          <span className="text-xs font-mono text-neutral-400 px-2 py-0.5 rounded bg-black/40">
+                          <span className="text-[11px] font-mono text-neutral-400 px-2 py-0.5 rounded bg-black/50 shrink-0">
                             {step.temperature}
                           </span>
                         </div>
@@ -169,23 +180,9 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
-            </div>
-
-            {/* Bottom Step Indicator Bar */}
-            <div className="flex items-center gap-3 pt-2">
-              {PROCESS_STEPS.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveStepIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    activeStepIndex === idx ? 'w-12 bg-amber-400' : 'w-4 bg-neutral-700'
-                  }`}
-                  aria-label={`Step ${idx + 1}`}
-                />
-              ))}
             </div>
           </div>
         </div>

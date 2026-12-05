@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Minus, X } from 'lucide-react';
 import { FRUITS, ASSET_SPECS } from '../data/fruits';
 import { AssetPlaceholder } from './AssetPlaceholder';
@@ -10,10 +10,38 @@ interface FruitWorldsProps {
   onOpenBuildOrder?: (fruit: FruitItem) => void;
 }
 
+const FRUIT_MEDIA: Record<
+  string,
+  { video: string; poster: string; cardBg: string }
+> = {
+  mango: {
+    video: '/assets/fruit-mango.mp4',
+    poster: '/assets/fruit-mango-poster.webp',
+    cardBg: '#E27301',
+  },
+  jackfruit: {
+    video: '/assets/fruit-jackfruit.mp4',
+    poster: '/assets/fruit-jackfruit-poster.webp',
+    cardBg: '#B6D02A',
+  },
+  chikoo: {
+    video: '/assets/fruit-chikoo.mp4',
+    poster: '/assets/fruit-chikoo-poster.webp',
+    cardBg: '#3D1D0B',
+  },
+  banana: {
+    video: '/assets/fruit-banana.mp4',
+    poster: '/assets/fruit-banana-poster.webp',
+    cardBg: '#F6DFB7',
+  },
+};
+
 export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
   showDevSpec,
   onSelectFruit,
 }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const [activeFruitIndex, setActiveFruitIndex] = useState<number>(1);
   const [openOrderFruitId, setOpenOrderFruitId] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({
@@ -22,6 +50,68 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
     chikoo: 1,
     banana: 1,
   });
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  // Slow down all 4 fruit world videos smoothly (0.55x), pause when off-screen and resume when visible
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion) return;
+
+    const PLAYBACK_RATE = 0.55;
+    const applySpeed = (video: HTMLVideoElement) => {
+      video.defaultPlaybackRate = PLAYBACK_RATE;
+      video.playbackRate = PLAYBACK_RATE;
+    };
+
+    const cleanups: Array<() => void> = [];
+    Object.values(videoRefs.current).forEach((video) => {
+      if (!video) return;
+      applySpeed(video);
+      const handleSpeed = () => applySpeed(video);
+      video.addEventListener('loadedmetadata', handleSpeed);
+      video.addEventListener('play', handleSpeed);
+      cleanups.push(() => {
+        video.removeEventListener('loadedmetadata', handleSpeed);
+        video.removeEventListener('play', handleSpeed);
+      });
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        Object.values(videoRefs.current).forEach((video) => {
+          if (!video) return;
+          if (entry.isIntersecting) {
+            applySpeed(video);
+            video.play().catch(() => { });
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(section);
+    return () => {
+      cleanups.forEach((fn) => fn());
+      observer.disconnect();
+    };
+  }, [prefersReducedMotion]);
 
   const getAssetSpec = (id: string) => {
     switch (id) {
@@ -53,9 +143,13 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
   };
 
   return (
-    <section id="fruit-worlds" className="relative py-20 bg-[#F8EEDF] overflow-hidden">
+    <section
+      id="fruit-worlds"
+      ref={sectionRef}
+      className="relative py-20 bg-[#F8EEDF] overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
-        {/* Section Heading with the exact hand-drawn yellow loop around "FRUIT" */}
+        {/* Section Heading with hand-drawn yellow loop behind "FRUIT" */}
         <div className="relative inline-block">
           <svg
             viewBox="0 0 240 85"
@@ -79,74 +173,91 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
         </p>
       </div>
 
-      {/* 4 Interactive Columns Grid */}
+      {/* 4 Stationary Cards Grid */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 min-h-[640px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {FRUITS.map((fruit, idx) => {
             const isHovered = activeFruitIndex === idx;
             const isOrderOpen = openOrderFruitId === fruit.id;
             const assetConfig = getAssetSpec(fruit.id);
+            const media = FRUIT_MEDIA[fruit.id];
             const qty = quantities[fruit.id] || 1;
 
             return (
               <div
                 key={fruit.id}
                 onMouseEnter={() => setActiveFruitIndex(idx)}
-                className={`relative rounded-[32px] flex flex-col justify-between overflow-hidden transition-all duration-500 shadow-xl ${
-                  fruit.bgClass
-                } ${fruit.textClass} ${
-                  isHovered
-                    ? 'ring-4 ring-black/10 scale-[1.02] -translate-y-2 z-20 shadow-2xl'
-                    : 'opacity-95 hover:opacity-100 z-10'
-                }`}
+                style={{ backgroundColor: media.cardBg }}
+                className={`relative rounded-[32px] flex flex-col justify-between overflow-hidden shadow-xl transition-shadow duration-300 ${fruit.textClass
+                  } ${isHovered ? 'ring-2 ring-black/15 shadow-2xl z-20' : 'z-10'}`}
               >
-                {/* Upper Card Area: Title & Fruit Presentation */}
-                <div className="p-6 pb-2 flex-1 flex flex-col justify-between relative">
-                  
-                  {/* Top: Clean Fruit Name */}
-                  <div className="relative z-10 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-heading font-black text-2xl sm:text-3xl tracking-wider uppercase">
-                        {fruit.name}
-                      </h3>
-                      <span className="text-xs opacity-75 font-mono">
-                        {fruit.subTitle}
-                      </span>
-                    </div>
+                {/* Upper Card Area: Preserved 9:16 Video Showcase + Top Title */}
+                <div
+                  onClick={() => onSelectFruit(fruit)}
+                  className="relative flex-1 flex flex-col cursor-pointer"
+                >
+                  {/* Top Fruit Name & Subtitle */}
+                  <div className="px-6 pt-5 pb-2 relative z-20 pointer-events-none">
+                    <h3 className="font-heading font-black text-2xl sm:text-3xl tracking-wider uppercase drop-shadow-xs">
+                      {fruit.name}
+                    </h3>
+                    <span className="text-xs opacity-80 font-mono block">
+                      {fruit.subTitle}
+                    </span>
                   </div>
 
-                  {/* Center Visual Showcase */}
-                  <div
-                    onClick={() => onSelectFruit(fruit)}
-                    className="relative my-auto py-4 flex items-center justify-center min-h-[300px] cursor-pointer"
-                  >
-                    <AssetPlaceholder
-                      config={assetConfig}
-                      variant={fruit.id}
-                      showDevSpec={showDevSpec}
-                      className="w-full h-full max-h-[320px]"
-                    />
+                  {/* Embedded Portrait Video / Reduced-Motion Poster */}
+                  <div className="relative w-full aspect-[720/1278] flex items-center justify-center overflow-hidden">
+                    {prefersReducedMotion ? (
+                      <img
+                        src={media.poster}
+                        alt={`${fruit.name} — ${fruit.subTitle}`}
+                        width={720}
+                        height={1278}
+                        loading="lazy"
+                        className="w-full h-full object-contain select-none"
+                      />
+                    ) : (
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[fruit.id] = el;
+                        }}
+                        src={media.video}
+                        poster={media.poster}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        disablePictureInPicture
+                        width={720}
+                        height={1278}
+                        aria-label={`${fruit.name} animation — ${fruit.subTitle}`}
+                        className="w-full h-full object-contain pointer-events-none select-none"
+                      />
+                    )}
 
-                    {isHovered && (
-                      <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                        <div className="w-24 h-24 rounded-full border-2 border-white/40 animate-ping" />
+                    {showDevSpec && (
+                      <div className="absolute inset-x-2 bottom-2 z-30 pointer-events-none">
+                        <AssetPlaceholder
+                          config={assetConfig}
+                          showDevSpec={true}
+                          customContent={<div className="h-24" />}
+                        />
                       </div>
                     )}
                   </div>
 
-                  {/* --- IN-CARD FLOATING DARK POPOVER: "Build your order" --- */}
-                  {/* Exactly matching user's uploaded reference: media_1795635235079_da8b8c0e.png */}
+                  {/* In-Card Floating Dark Popover: "Build your order" */}
                   {isOrderOpen && (
                     <div
-                      className="absolute bottom-2 inset-x-3 z-30 bg-[#121110] text-white p-5 rounded-[24px] shadow-2xl border border-white/10 animate-scale-in"
+                      className="absolute bottom-3 inset-x-3 z-30 bg-[#121110] text-white p-5 rounded-[24px] shadow-2xl border border-white/10 animate-scale-in"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {/* Header: "Build your order" in italic lime-green */}
                       <h4 className="font-heading italic font-bold text-xl text-[#C5E838] tracking-wide mb-3">
                         Build your order
                       </h4>
 
-                      {/* Stepper Pill: [ — ]  1  [ + ] */}
                       <div className="py-2 px-5 rounded-full border border-white/20 bg-black/40 flex items-center justify-between mb-3">
                         <button
                           onClick={() => handleUpdateQuantity(fruit.id, -1)}
@@ -169,7 +280,6 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                         </button>
                       </div>
 
-                      {/* White Pill Button: [ ✆ Order via WhatsApp ] */}
                       <button
                         onClick={() => handleWhatsAppOrder(fruit)}
                         className="w-full py-3.5 px-4 rounded-full bg-white hover:bg-neutral-100 text-black font-heading font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 group cursor-pointer"
@@ -191,17 +301,15 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                         <span>Order via WhatsApp</span>
                       </button>
 
-                      {/* Subtext below button */}
                       <p className="text-[11px] text-neutral-400 text-center mt-2.5 leading-snug font-sans">
-                        We'll reply via WhatsApp with the price and delivery information.
+                        We&apos;ll reply via WhatsApp with the price and delivery information.
                       </p>
                     </div>
                   )}
-
                 </div>
 
-                {/* --- BOTTOM WHITE BAR (Matching reference: media_1795635251755_75ae66a7.png) --- */}
-                <div className="bg-white text-neutral-900 p-5 pt-4 flex items-center justify-between border-t border-black/5 rounded-b-[32px] relative z-20">
+                {/* Bottom White Bar */}
+                <div className="bg-white text-neutral-900 p-5 pt-4 min-h-[96px] flex items-center justify-between border-t border-black/5 rounded-b-[32px] relative z-20">
                   <div className="space-y-1 pr-3">
                     <div className="flex items-baseline gap-2.5">
                       <h3 className="font-heading font-black text-2xl text-neutral-900 tracking-tight leading-none uppercase">
@@ -217,9 +325,6 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                     </p>
                   </div>
 
-                  {/* Morphing Button:
-                      State 1: Lime-green circle with black border and black plus (+)
-                      State 2: Solid black circle with white (X) close */}
                   {isOrderOpen ? (
                     <button
                       onClick={(e) => {
@@ -245,7 +350,6 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                     </button>
                   )}
                 </div>
-
               </div>
             );
           })}
@@ -257,11 +361,10 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
             <button
               key={idx}
               onClick={() => setActiveFruitIndex(idx)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                activeFruitIndex === idx
-                  ? 'w-10 bg-[#29231F]'
-                  : 'w-4 bg-[#29231F]/20 hover:bg-[#29231F]/40'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${activeFruitIndex === idx
+                ? 'w-10 bg-[#29231F]'
+                : 'w-4 bg-[#29231F]/20 hover:bg-[#29231F]/40'
+                }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
           ))}

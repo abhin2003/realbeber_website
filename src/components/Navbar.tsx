@@ -1,31 +1,23 @@
 import React, { useState } from 'react';
-import { ShoppingBag, X, ArrowRight, MessageCircle } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
 
 interface NavbarProps {
-  showDevSpec: boolean;
-  onToggleDevSpec: () => void;
-  cartCount: number;
-  onOpenCart: () => void;
-  onOpenSignUp: () => void;
+  onNavigateSection: (sectionId: string) => void;
   activeSection?: string;
   isDarkTheme?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  showDevSpec,
-  onToggleDevSpec,
-  cartCount,
-  onOpenCart,
-  onOpenSignUp,
+  onNavigateSection,
   isDarkTheme = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: 'Products', href: '#fruit-worlds', number: '01' },
-    { name: 'Process', href: '#transformation', number: '02' },
-    { name: 'Our Story', href: '#process-steps', number: '03' },
-    { name: 'Shop', href: '#final-showcase', number: '04' },
+    { name: 'Products', targetId: 'fruit-worlds', number: '01' },
+    { name: 'Process', targetId: 'transformation', number: '02' },
+    { name: 'Our Story', targetId: 'process-steps', number: '03' },
+    { name: 'Shop', targetId: 'final-showcase', number: '04' },
   ];
 
   const handleWhatsAppClick = () => {
@@ -124,14 +116,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Navigation Links inside Menu Drawer */}
-            <div className="py-8 space-y-5">
+            {/* Navigation Links inside Menu Drawer (triggers Orange Linear Wipe Transition) */}
+            <div className="py-8 space-y-5 my-auto">
               {navLinks.map((link) => (
-                <a
+                <button
                   key={link.name}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="group flex items-center justify-between py-2 border-b border-neutral-800/60 hover:border-amber-400 transition-colors"
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNavigateSection(link.targetId);
+                  }}
+                  className="w-full text-left group flex items-center justify-between py-2 border-b border-neutral-800/60 hover:border-amber-400 transition-colors cursor-pointer"
                 >
                   <div className="flex items-baseline gap-4">
                     <span className="text-xs font-mono text-amber-400/80">
@@ -142,68 +137,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </span>
                   </div>
                   <ArrowRight size={20} className="text-neutral-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
-                </a>
+                </button>
               ))}
             </div>
 
-            {/* Quick Actions inside Menu */}
-            <div className="space-y-4 pt-6 border-t border-neutral-800">
-              {/* WhatsApp Direct Action */}
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  handleWhatsAppClick();
-                }}
-                className="w-full py-3.5 px-4 rounded-[14px] bg-emerald-950/60 border border-emerald-600/40 text-emerald-300 font-mono text-xs font-bold flex items-center justify-center gap-2.5 hover:bg-emerald-900/60 transition-colors"
-              >
-                <MessageCircle size={16} />
-                <span>Chat on WhatsApp Directly</span>
-              </button>
-
-              {/* Pre-Order / Cart Actions */}
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenCart();
-                  }}
-                  className="py-3 px-4 rounded-[14px] bg-neutral-800 hover:bg-neutral-700 text-white font-mono text-xs font-bold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <ShoppingBag size={15} />
-                  <span>Cart ({cartCount})</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenSignUp();
-                  }}
-                  className="py-3 px-4 rounded-[14px] bg-amber-400 hover:bg-amber-300 text-black font-heading font-extrabold text-xs uppercase tracking-wider transition-colors"
-                >
-                  Pre-Order
-                </button>
-              </div>
-
-              {/* Dev Specs Toggle inside Menu */}
-              <div className="pt-2 flex items-center justify-between text-xs font-mono text-neutral-400">
-                <span>Phase 1 Dev Specs:</span>
-                <button
-                  onClick={onToggleDevSpec}
-                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition-all ${
-                    showDevSpec ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-300'
-                  }`}
-                >
-                  {showDevSpec ? 'ON (VISIBLE)' : 'OFF (CLEAN)'}
-                </button>
-              </div>
-
-              {/* Social Links */}
-              <div className="pt-4 flex items-center justify-between text-xs text-neutral-500 font-mono">
-                <span>© 2026 REALBEBER</span>
-                <div className="flex gap-4">
-                  <a href="#" className="hover:text-amber-400 transition-colors">Instagram</a>
-                  <a href="#" className="hover:text-amber-400 transition-colors">Twitter</a>
-                  <a href="#" className="hover:text-amber-400 transition-colors">TikTok</a>
-                </div>
+            {/* Footer Social Links */}
+            <div className="pt-6 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-500 font-mono">
+              <span>© 2026 REALBEBER</span>
+              <div className="flex gap-4">
+                <a href="#" className="hover:text-amber-400 transition-colors">Instagram</a>
+                <a href="#" className="hover:text-amber-400 transition-colors">Twitter</a>
+                <a href="#" className="hover:text-amber-400 transition-colors">TikTok</a>
               </div>
             </div>
 

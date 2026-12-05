@@ -1,52 +1,65 @@
-import React, { useState } from 'react';
-import { Plus, ArrowRight } from 'lucide-react';
-import { AssetPlaceholder } from './AssetPlaceholder';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { DevSpecBadgeDirect } from './DevSpecBadgeDirect';
 import { ASSET_SPECS } from '../data/fruits';
 
 interface GoodFruitMoodProps {
   showDevSpec: boolean;
   onOrderNowClick: () => void;
-  onOpenProduct: (fruitId: string) => void;
+  onOpenProduct?: (fruitId: string) => void;
   onOpenBuildOrder?: (fruitId: string) => void;
 }
 
 export const GoodFruitMoodSection: React.FC<GoodFruitMoodProps> = ({
   showDevSpec,
   onOrderNowClick,
-  onOpenProduct,
-  onOpenBuildOrder,
 }) => {
-  const [activePin, setActivePin] = useState<string | null>('vanilla');
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
-  const pins = [
-    {
-      id: 'vanilla',
-      label: 'Vanilla Crunch',
-      code: '#FFF8DB',
-      x: '18%',
-      y: '45%',
-      fruitId: 'banana',
-    },
-    {
-      id: 'mango',
-      label: 'Mango Pop',
-      code: '#FFB82E',
-      x: '75%',
-      y: '35%',
-      fruitId: 'mango',
-    },
-    {
-      id: 'lime',
-      label: 'Lime Splash',
-      code: '#D8E85A',
-      x: '52%',
-      y: '22%',
-      fruitId: 'jackfruit',
-    },
-  ];
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  // Pause video when outside the viewport and resume when visible
+  useEffect(() => {
+    const video = videoRef.current;
+    const section = sectionRef.current;
+    if (!video || !section || prefersReducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion]);
 
   return (
-    <section id="final-showcase" className="relative pt-20 bg-[#F8EEDF] overflow-hidden">
+    <section
+      id="final-showcase"
+      ref={sectionRef}
+      className="relative bg-[#F8EEDF] overflow-hidden"
+    >
       {/* Top Banner Ticker */}
       <div className="w-full bg-[#29231F] text-[#F8EEDF] py-2.5 px-6 overflow-hidden">
         <div className="flex items-center justify-center gap-8 text-xs font-mono tracking-widest uppercase">
@@ -57,83 +70,63 @@ export const GoodFruitMoodSection: React.FC<GoodFruitMoodProps> = ({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 pt-16 pb-12 relative z-10">
-        
-        {/* Headline with sparkle stars matching video */}
-        <div className="text-center relative max-w-3xl mx-auto">
-          {/* Sparkle 1 */}
-          <div className="absolute -top-4 left-1/4 text-[#29231F] animate-pulse">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0L14 9L23 12L14 15L12 24L10 15L1 12L10 9L12 0Z" />
-            </svg>
-          </div>
-          {/* Sparkle 2 */}
-          <div className="absolute top-8 right-1/4 text-[#29231F] animate-pulse delay-300">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0L14 9L23 12L14 15L12 24L10 15L1 12L10 9L12 0Z" />
-            </svg>
-          </div>
+      {/* Full-Section Asset 08 Showcase with Corner Headline */}
+      <div className="relative w-full bg-[#EAE0CE]">
+        {/* Full-Width Original Aspect Ratio Video Container (zero cropping, zero distortion) */}
+        <div className="relative w-full aspect-[854/480] flex items-center justify-center overflow-hidden">
+          {showDevSpec && (
+            <div className="absolute inset-x-4 bottom-4 max-w-md mx-auto z-30 pointer-events-none">
+              <DevSpecBadgeDirect
+                config={ASSET_SPECS.finalComposition}
+                currentStage="Asset 08 Full-Section Ambient Composition"
+              />
+            </div>
+          )}
 
-          <h2 className="font-serif text-5xl sm:text-6xl lg:text-[78px] tracking-tight text-[#29231F] leading-[1.04]">
+          {prefersReducedMotion ? (
+            <img
+              src="/assets/final-composition-poster.webp"
+              alt="Fresh mango, jackfruit, chikoo, banana, dried fruit chips, gold ring, and splash ripple"
+              width={854}
+              height={480}
+              loading="lazy"
+              className="w-full h-full object-contain select-none"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              src="/assets/final-composition.mp4"
+              poster="/assets/final-composition-poster.webp"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              disablePictureInPicture
+              width={854}
+              height={480}
+              aria-label="Gently rotating arrangement of mango, jackfruit, chikoo, banana, freeze-dried fruit chips, gold ring, and splash ripple"
+              className="w-full h-full object-contain pointer-events-none select-none"
+            />
+          )}
+        </div>
+
+        {/* Closing Headline & Subtitle positioned in Top-Right Corner on Desktop, cleanly below on Mobile */}
+        <div className="md:absolute md:top-20 lg:top-24 md:right-8 lg:right-14 xl:right-20 z-20 px-6 py-8 md:p-0 text-right max-w-xs lg:max-w-sm ml-auto">
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-[62px] xl:text-[72px] tracking-tight text-[#29231F] leading-[1.02]">
             GOOD FRUIT.<br />
             GOOD MOOD.
           </h2>
-          <p className="text-sm sm:text-base text-[#29231F]/70 mt-4 max-w-lg mx-auto">
+          <p className="text-xs sm:text-sm text-[#29231F]/80 mt-3 max-w-xs ml-auto leading-relaxed">
             Real fruit nutrition engineered for modern snacking. Pure crunch, vibrant taste, zero guilt.
           </p>
         </div>
-
-        {/* Master Center Showcase Composition with Interactive Pins */}
-        <div className="relative my-8 max-w-4xl mx-auto aspect-[16/11] flex items-center justify-center">
-          
-          <AssetPlaceholder
-            config={ASSET_SPECS.finalComposition}
-            variant="composition-splash"
-            showDevSpec={showDevSpec}
-            className="w-full h-full animate-float-gentle"
-          />
-
-          {/* Interactive Floating Flavor Pins matching reference "(+) Vanilla Crunch #FFF8DB" */}
-          {pins.map((pin) => {
-            const isSelected = activePin === pin.id;
-            return (
-              <div
-                key={pin.id}
-                style={{ top: pin.y, left: pin.x }}
-                className="absolute z-30 transition-all duration-300"
-              >
-                <button
-                  onClick={() => {
-                    setActivePin(isSelected ? null : pin.id);
-                    if (onOpenBuildOrder) {
-                      onOpenBuildOrder(pin.fruitId);
-                    } else {
-                      onOpenProduct(pin.fruitId);
-                    }
-                  }}
-                  className={`group flex items-center gap-2 px-3 py-1.5 rounded-full border shadow-lg backdrop-blur-md transition-all text-xs font-mono cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#29231F] text-white border-black scale-110 shadow-xl'
-                      : 'bg-white/90 text-[#29231F] border-neutral-300 hover:bg-white hover:scale-105'
-                  }`}
-                >
-                  <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-xs group-hover:rotate-90 transition-transform">
-                    <Plus size={12} strokeWidth={2.5} />
-                  </span>
-                  <span className="font-bold">{pin.label}</span>
-                  <span className="opacity-60 text-[10px]">{pin.code}</span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
       </div>
 
-      {/* Footer Container matching video */}
+      {/* Footer Container */}
       <footer data-theme="dark" className="w-full bg-[#171514] text-[#F8EEDF] pt-12 pb-10 border-t border-neutral-800">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-10 border-b border-neutral-800">
-            
             {/* Brand Logo: Official Real Beber &co. Logo */}
             <div className="md:col-span-4 space-y-2">
               <img
@@ -160,7 +153,7 @@ export const GoodFruitMoodSection: React.FC<GoodFruitMoodProps> = ({
               </div>
             </div>
 
-            {/* Glowing ORDER NOW Action & Socials */}
+            {/* ORDER NOW Action & Socials */}
             <div className="md:col-span-4 flex flex-col items-start md:items-end space-y-4">
               <button
                 onClick={onOrderNowClick}
