@@ -20,9 +20,12 @@ export const FruitDetailModal: React.FC<FruitDetailModalProps> = ({
   if (!fruit) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-2xl bg-[#F8EEDF] rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/10 text-[#29231F] overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto bg-[#F8EEDF] rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl border border-black/10 text-[#29231F]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}

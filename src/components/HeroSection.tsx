@@ -179,7 +179,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       ref={containerRef}
       aria-label="Hero and Mango Transformation"
-      className="relative h-[380vh] bg-[#ECE2D0]"
+      className="relative h-[260svh] lg:h-[380vh] bg-[#ECE2D0]"
     >
       {/* Anchor for navbar "Process" & Hero SCROLL button right where Hero dissolves into Asset 02 */}
       <div
@@ -189,7 +189,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
 
       {/* Unified Sticky Viewport: Hero Mango Loop dissolves seamlessly into Scroll-Scrubbed Asset 02 */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 lg:pt-24 pb-8 lg:pb-16">
+      <div className="sticky top-0 h-[100dvh] lg:h-screen w-full overflow-hidden flex flex-col justify-between pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-8 lg:pb-16">
         {/* Adaptive Background Layer: Cream (#ECE2D0) -> Asset 02 Sage-Green/Coral Studio Gradient */}
         <div
           className="absolute inset-0 z-0 pointer-events-none"
@@ -204,12 +204,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           }}
         />
 
-        {/* Shared Dual-Video Stage: Pinned Full-Bleed on Desktop (16:9), Responsive Stage on Mobile */}
+        {/* Shared Dual-Video Stage: Pinned Full-Bleed on Desktop (16:9), Identical Scale & Position on Mobile/Tablet */}
         <div
-          className="relative w-full aspect-video lg:aspect-auto lg:absolute lg:inset-0 z-0 pointer-events-none overflow-hidden max-lg:translate-y-[var(--mobile-shift)]"
-          style={{
-            ['--mobile-shift' as string]: `${blendToTransform * 20}vh`,
-          }}
+          className="max-lg:absolute max-lg:top-[48%] max-lg:-translate-y-1/2 max-lg:inset-x-0 max-lg:w-full max-lg:h-[40dvh] min-[375px]:max-lg:h-[45dvh] sm:max-lg:h-[52dvh] mobile-video-feather lg:inset-0 lg:absolute lg:h-full z-0 pointer-events-none overflow-hidden"
         >
           {/* Layer A: Hero Mango Infinite Loop (Muted, Autoplay, Loop, PlaysInline) */}
           <video
@@ -222,7 +219,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             poster="/assets/hero-mango-poster.webp"
             width={1920}
             height={1080}
-            className="absolute inset-0 w-full h-full object-contain md:object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-center"
             style={{ opacity: 1 - blendToTransform }}
           >
             <source src="/assets/hero-mango.mp4" type="video/mp4" />
@@ -238,7 +235,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               src="/assets/mango-transform-poster.webp"
               alt="Fresh glossy mango before transformation"
               aria-hidden="true"
-              className={`absolute inset-0 w-full h-full object-contain md:object-cover object-center transition-opacity duration-200 ${
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-200 ${
                 isTransformReady ? 'opacity-0' : 'opacity-100'
               }`}
             />
@@ -252,19 +249,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               disablePictureInPicture
               width={1280}
               height={720}
-              className="relative w-full h-full object-contain md:object-cover object-center max-md:[mask-image:linear-gradient(to_bottom,transparent_0%,black_7%,black_93%,transparent_100%)]"
+              className="relative w-full h-full object-cover object-center"
             />
           </div>
 
-          {/* Soft mobile & ultra-wide edge feathering */}
-          <div
-            className="lg:hidden absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#ECE2D0] to-transparent"
-            style={{ opacity: 1 - blendToTransform }}
-          />
-          <div
-            className="lg:hidden absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#ECE2D0] to-transparent"
-            style={{ opacity: 1 - blendToTransform }}
-          />
+          {/* Soft ultra-wide edge feathering on desktop */}
           <div
             className="hidden lg:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#ECE2D0]/60 to-transparent"
             style={{ opacity: 1 - blendToTransform }}
@@ -277,7 +266,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Hero UI Overlay: Visible at Scroll Top, Fades Smoothly Out as Mango Splits */}
         <div
-          className={`max-w-7xl mx-auto px-6 w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10 mt-4 lg:my-auto ${
+          className={`max-w-7xl mx-auto px-5 sm:px-6 w-full max-lg:h-full max-lg:flex max-lg:flex-col max-lg:justify-between lg:my-auto lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center relative z-10 ${
             heroUiOpacity <= 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
           style={{
@@ -286,13 +275,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           }}
         >
           {/* Left Column: Headline, Description & Call To Action */}
-          <div className="lg:col-span-4 text-left flex flex-col items-start space-y-5 lg:space-y-6">
+          <div className="lg:col-span-4 text-left flex flex-col items-start max-lg:flex-1 max-lg:justify-between max-lg:pb-2 lg:space-y-6">
             <div className="flex flex-col select-none">
               {/* Line 1: FRUIT in italics with proper yellow round loop BEHIND text */}
               <div className="relative inline-block self-start">
                 <svg
                   viewBox="0 0 240 85"
-                  className="absolute -top-3.5 -left-4 w-[122%] h-[130%] pointer-events-none overflow-visible z-0"
+                  className="absolute -top-2 sm:-top-3.5 -left-3 sm:-left-4 w-[122%] h-[130%] pointer-events-none overflow-visible z-0"
                 >
                   <path
                     d="M14 42 C18 16, 110 8, 215 16 C238 20, 245 42, 210 62 C165 80, 60 84, 18 68 C-4 56, 4 32, 48 20 C98 8, 188 12, 230 35"
@@ -303,14 +292,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h1 className="font-heading font-black italic text-5xl sm:text-7xl lg:text-[78px] leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
+                <h1 className="font-heading font-black italic text-[42px] min-[375px]:text-[50px] sm:text-6xl lg:text-[78px] leading-[0.88] lg:leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
                   FRUIT
                 </h1>
               </div>
 
               {/* Line 2: JUST GOT (upright with small space in front of JUST) */}
-              <div className="pl-4 sm:pl-6 my-1">
-                <h1 className="font-heading font-black text-5xl sm:text-7xl lg:text-[78px] leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
+              <div className="pl-3 min-[375px]:pl-4 sm:pl-6 my-0.5 sm:my-1">
+                <h1 className="font-heading font-black text-[42px] min-[375px]:text-[50px] sm:text-6xl lg:text-[78px] leading-[0.88] lg:leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
                   JUST GOT
                 </h1>
               </div>
@@ -319,7 +308,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative inline-block self-start">
                 <svg
                   viewBox="0 0 240 85"
-                  className="absolute -top-2.5 -left-4 w-[124%] h-[132%] pointer-events-none overflow-visible z-0"
+                  className="absolute -top-2 sm:-top-2.5 -left-3 sm:-left-4 w-[124%] h-[132%] pointer-events-none overflow-visible z-0"
                 >
                   <path
                     d="M16 64 C6 58, 2 38, 16 24 C34 8, 125 10, 205 22 C235 30, 230 56, 190 68 C145 80, 48 80, 12 62 C-2 50, 16 34, 68 22 C125 12, 192 18, 225 38"
@@ -330,22 +319,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h1 className="font-heading font-black italic text-5xl sm:text-7xl lg:text-[78px] leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
+                <h1 className="font-heading font-black italic text-[42px] min-[375px]:text-[50px] sm:text-6xl lg:text-[78px] leading-[0.88] lg:leading-[0.92] tracking-tighter text-[#29231F] relative z-10">
                   FUN.
                 </h1>
               </div>
             </div>
 
-            <p className="text-sm sm:text-base text-[#29231F]/80 max-w-sm leading-relaxed font-normal">
+            <p className="hidden lg:block text-sm sm:text-base text-[#29231F]/80 max-w-sm leading-relaxed font-normal">
               100% natural, peak-harvest tropical fruits freeze-dried to lock in maximum crunch, authentic vibrant flavor, and pure cellular nutrition.
             </p>
 
             <button
               onClick={onGetNowClick}
-              className="group px-8 py-3.5 rounded-full bg-[#29231F] text-[#F8EEDF] text-xs font-bold tracking-widest uppercase hover:bg-neutral-800 hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl flex items-center gap-3"
+              className="group px-7 py-3 sm:px-8 sm:py-3.5 rounded-full bg-[#29231F] text-[#F8EEDF] text-xs font-bold tracking-widest uppercase hover:bg-neutral-800 hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl flex items-center gap-2.5 sm:gap-3 cursor-pointer"
             >
               <span>GET NOW</span>
-              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight size={14} className="sm:w-[15px] sm:h-[15px] group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
 
@@ -355,8 +344,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Right Column: Key Feature Callouts & Social Links */}
-          <div className="lg:col-span-3 flex flex-col justify-center items-start lg:items-end text-left lg:text-right space-y-4 lg:space-y-8">
-            <div className="space-y-1.5">
+          <div className="lg:col-span-3 flex flex-col justify-center items-center lg:items-end text-center lg:text-right space-y-2 lg:space-y-8 pb-14 sm:pb-16 lg:pb-0">
+            {/* Single-line clean mobile tagline matching reference */}
+            <p className="lg:hidden font-heading font-semibold text-xs min-[375px]:text-[13px] sm:text-sm text-[#29231F]/85 tracking-tight">
+              100% Real Fruit. No Additives.{' '}
+              <span className="text-amber-600 font-bold">Just Pure Crunch.</span>
+            </p>
+
+            <div className="hidden lg:block space-y-1.5">
               <h3 className="font-heading font-bold text-lg sm:text-xl text-[#29231F]">
                 100% Real Fruit.
               </h3>
@@ -368,12 +363,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </p>
             </div>
 
-            <p className="text-xs text-[#29231F]/70 max-w-[220px] leading-normal">
+            <p className="hidden lg:block text-xs text-[#29231F]/70 max-w-[220px] leading-normal">
               Zero added sugars, no preservatives, non-GMO, and gluten-free.
             </p>
 
             {/* Social Icons matching reference */}
-            <div className="flex items-center gap-4 text-[#29231F]/80">
+            <div className="hidden lg:flex items-center gap-4 text-[#29231F]/80">
               <a href="#" className="p-1 hover:text-amber-600 hover:scale-110 transition-all" aria-label="Facebook">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
               </a>
@@ -393,7 +388,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Bottom Center Scroll Indicator Button */}
         <div
-          className={`relative z-10 flex flex-col items-center justify-center mt-4 ${
+          className={`max-lg:absolute max-lg:bottom-3 max-lg:inset-x-0 lg:relative z-10 flex flex-col items-center justify-center lg:mt-4 ${
             heroUiOpacity <= 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
           style={{
@@ -403,13 +398,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <button
             onClick={scrollToTransformation}
-            className="group flex flex-col items-center gap-1.5 text-[#29231F]/70 hover:text-[#29231F] transition-all cursor-pointer"
+            className="group flex flex-col items-center gap-1 sm:gap-1.5 text-[#29231F]/70 hover:text-[#29231F] transition-all cursor-pointer"
             aria-label="Scroll to mango transformation"
           >
-            <div className="w-6 h-10 rounded-full border-2 border-[#29231F]/40 group-hover:border-[#29231F] flex items-start justify-center p-1.5 transition-colors">
-              <div className="w-1.5 h-2.5 rounded-full bg-[#29231F] animate-bounce" />
+            <div className="w-5 h-8 sm:w-6 sm:h-10 rounded-full border-2 border-[#29231F]/40 group-hover:border-[#29231F] flex items-start justify-center p-1 sm:p-1.5 transition-colors">
+              <div className="w-1 h-2 sm:w-1.5 sm:h-2.5 rounded-full bg-[#29231F] animate-bounce" />
             </div>
-            <span className="text-[10px] font-mono tracking-widest font-semibold uppercase group-hover:tracking-[0.2em] transition-all">
+            <span className="text-[9px] sm:text-[10px] font-mono tracking-widest font-semibold uppercase group-hover:tracking-[0.2em] transition-all">
               SCROLL
             </span>
           </button>
@@ -417,7 +412,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Phase 02 Texts Overlay: Appears Smoothly During Asset 02 Scroll Transformation */}
         <div
-          className={`absolute inset-0 z-10 flex flex-col lg:justify-center justify-between pt-20 pb-8 lg:py-0 px-6 ${
+          className={`absolute inset-0 z-10 flex flex-col lg:justify-center justify-between pt-20 sm:pt-24 pb-5 sm:pb-8 lg:py-0 px-5 sm:px-6 ${
             phase2Opacity <= 0.05 ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
           style={{
@@ -427,19 +422,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <div className="max-w-[1400px] mx-auto w-full flex-1 lg:flex-none flex flex-col justify-between lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
             {/* Left Text: FRESH TO CRISPY. */}
-            <div className="lg:col-span-3 text-left space-y-3 lg:space-y-5 max-w-[300px]">
+            <div className="lg:col-span-3 text-left space-y-2 sm:space-y-3 lg:space-y-5 max-w-md lg:max-w-[300px]">
               <div>
-                <span className="text-xs font-mono font-bold text-[#29231F]/60 uppercase tracking-widest block mb-1">
+                <span className="text-[11px] sm:text-xs font-mono font-bold text-[#29231F]/65 uppercase tracking-widest block mb-1">
                   Phase 02 — Technology
                 </span>
-                <h2 className="font-heading font-black text-4xl sm:text-5xl lg:text-6xl text-[#29231F] leading-[0.92] tracking-tighter">
-                  FRESH<br />
+                <h2 className="font-heading font-black text-[34px] min-[375px]:text-[38px] sm:text-5xl lg:text-6xl text-[#29231F] leading-[0.9] lg:leading-[0.92] tracking-tighter">
+                  FRESH<br className="hidden lg:inline" />{' '}
                   TO<br />
                   CRISPY.
                 </h2>
               </div>
 
-              <p className="text-xs sm:text-sm text-[#29231F]/80 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#29231F]/80 leading-relaxed max-w-sm lg:max-w-none">
                 Witness how our gentle freeze-drying technology takes whole sun-ripened fruit and turns it into airy, brittle crunch without frying or baking.
               </p>
             </div>
@@ -448,24 +443,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="hidden lg:block lg:col-span-6" />
 
             {/* Right Text: Real Fruit Metrics & Order Button */}
-            <div className="lg:col-span-3 text-left space-y-3 lg:space-y-6 max-w-[300px] lg:ml-auto">
-              <div className="space-y-1">
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#29231F]">
-                  100% Real Fruit.
+            <div className="lg:col-span-3 text-left space-y-2 sm:space-y-3 lg:space-y-6 max-w-md lg:max-w-[300px] lg:ml-auto">
+              <div className="space-y-0.5 sm:space-y-1">
+                <h3 className="font-heading font-extrabold text-lg min-[375px]:text-xl sm:text-2xl text-[#29231F]">
+                  100% Real Fruit. <span className="lg:hidden font-bold text-[#29231F]/90">No Additives.</span>
                 </h3>
-                <p className="font-heading font-bold text-lg sm:text-xl text-[#29231F]/90">
+                <p className="hidden lg:block font-heading font-bold text-lg sm:text-xl text-[#29231F]/90">
                   No Additives.
                 </p>
-                <p className="font-heading font-bold text-lg sm:text-xl text-amber-700">
+                <p className="font-heading font-bold text-base min-[375px]:text-lg sm:text-xl text-amber-700">
                   Just Pure Crunch.
                 </p>
               </div>
 
-              <p className="text-xs text-[#29231F]/70 leading-relaxed">
+              <p className="hidden min-[375px]:block text-xs text-[#29231F]/75 leading-relaxed">
                 Standard dehydrating bakes out vitamins and leaves fruit chewy. Our cold-vacuum process preserves 97% of vitamins, natural sweetness, and antioxidants.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center justify-between sm:justify-start gap-4 pt-1">
                 <a
                   href="#process-steps"
                   className="text-xs font-bold text-[#29231F] underline underline-offset-4 hover:text-amber-700 transition-colors flex items-center gap-1"

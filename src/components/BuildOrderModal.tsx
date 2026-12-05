@@ -25,7 +25,7 @@ export const BuildOrderModal: React.FC<BuildOrderModalProps> = ({
     const text = encodeURIComponent(
       `Hi Realbeber! I'd like to order ${quantity}x ${fruit.name} Pack(s) (${fruit.colorName} - 100% Real Freeze-Dried Fruit). Please share the price and delivery details!`
     );
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    window.open(`https://wa.me/919143169444?text=${text}`, '_blank');
   };
 
   // Muted olive/sage background matching user reference image

@@ -17,11 +17,16 @@
     --color-banana: #F3E2B8;
   }
 
+  html {
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--bg-cream);
     color: var(--text-cocoa);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .font-heading {
@@ -118,4 +123,11 @@
 
 .animate-pulse-glow {
   animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@media (max-width: 1023px) {
+  .mobile-video-feather {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  }
 }
