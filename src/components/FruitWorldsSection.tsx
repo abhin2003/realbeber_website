@@ -6,7 +6,7 @@ import type { FruitItem } from '../types';
 
 interface FruitWorldsProps {
   showDevSpec: boolean;
-  onSelectFruit: (fruit: FruitItem) => void;
+  onSelectFruit?: (fruit: FruitItem) => void;
   onOpenBuildOrder?: (fruit: FruitItem) => void;
 }
 
@@ -38,7 +38,6 @@ const FRUIT_MEDIA: Record<
 
 export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
   showDevSpec,
-  onSelectFruit,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
@@ -180,11 +179,8 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
               >
                 {/* Upper Card Area: Preserved 9:16 Video Showcase + Top Title */}
                 <div
-                  onClick={() => {
-                    setActiveFruitIndex(idx);
-                    onSelectFruit(fruit);
-                  }}
-                  className="relative flex-1 flex flex-col cursor-pointer"
+                  onClick={() => setActiveFruitIndex(idx)}
+                  className="relative flex-1 flex flex-col"
                 >
                   {/* Top Fruit Name & Subtitle */}
                   <div className="px-3 sm:px-6 pt-3 sm:pt-5 pb-1 sm:pb-2 relative z-20 pointer-events-none">

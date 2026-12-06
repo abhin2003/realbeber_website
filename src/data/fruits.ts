@@ -24,7 +24,7 @@ export const FRUITS: FruitItem[] = [
     id: 'jackfruit',
     name: 'JACKFRUIT',
     weightGrams: 25,
-    priceInr: 200,
+    priceInr: 250,
     colorName: 'Lime Splash',
     hexCode: '#D8E85A',
     bgClass: 'bg-[#D8E85A]',

@@ -4,7 +4,6 @@ import { HeroSection } from './components/HeroSection';
 import { FruitWorldsSection } from './components/FruitWorldsSection';
 import { ProcessSection } from './components/ProcessSection';
 import { GoodFruitMoodSection } from './components/GoodFruitMoodSection';
-import { FruitDetailModal } from './components/FruitDetailModal';
 import { QuickOrderModal } from './components/QuickOrderModal';
 import { CartDrawer } from './components/CartDrawer';
 import { BuildOrderModal } from './components/BuildOrderModal';
@@ -19,7 +18,6 @@ export function App() {
   const [wipeLabel, setWipeLabel] = useState('100% REAL FRUIT');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
-  const [selectedFruit, setSelectedFruit] = useState<FruitItem | null>(null);
   const [buildOrderFruit, setBuildOrderFruit] = useState<FruitItem | null>(null);
   const [activeSection, setActiveSection] = useState('hero');
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -72,19 +70,6 @@ export function App() {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const handleAddToCart = (fruit: FruitItem) => {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.fruit.id === fruit.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.fruit.id === fruit.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prev, { fruit, quantity: 1 }];
-    });
-    setIsCartOpen(true);
-  };
 
   const handleUpdateQuantity = (fruitId: string, delta: number) => {
     setCartItems((prev) =>
@@ -168,27 +153,18 @@ export function App() {
         {/* Section 03: Four Interactive Fruit Worlds */}
         <FruitWorldsSection
           showDevSpec={showDevSpec}
-          onSelectFruit={(fruit) => setSelectedFruit(fruit)}
           onOpenBuildOrder={(fruit) => setBuildOrderFruit(fruit)}
         />
 
         {/* Section 04: The Process */}
         <ProcessSection
           showDevSpec={showDevSpec}
-          onSelectPouch={(fruitId) => {
-            const fruit = FRUITS.find((f) => f.id === fruitId);
-            if (fruit) setSelectedFruit(fruit);
-          }}
         />
 
         {/* Section 05: Good Fruit Good Mood & Footer */}
         <GoodFruitMoodSection
           showDevSpec={showDevSpec}
           onOrderNowClick={handleGetNowNavigation}
-          onOpenProduct={(fruitId) => {
-            const fruit = FRUITS.find((f) => f.id === fruitId);
-            if (fruit) setSelectedFruit(fruit);
-          }}
           onOpenBuildOrder={(fruitId) => {
             const fruit = FRUITS.find((f) => f.id === fruitId);
             if (fruit) setBuildOrderFruit(fruit);
@@ -201,13 +177,6 @@ export function App() {
         isOpen={!!buildOrderFruit}
         onClose={() => setBuildOrderFruit(null)}
         fruit={buildOrderFruit}
-      />
-
-      <FruitDetailModal
-        fruit={selectedFruit}
-        onClose={() => setSelectedFruit(null)}
-        onAddToCart={handleAddToCart}
-        showDevSpec={showDevSpec}
       />
 
       <QuickOrderModal
