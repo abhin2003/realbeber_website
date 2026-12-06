@@ -4,6 +4,8 @@ export const FRUITS: FruitItem[] = [
   {
     id: 'mango',
     name: 'MANGO',
+    weightGrams: 25,
+    priceInr: 250,
     colorName: 'Mango Pop',
     hexCode: '#FFB82E',
     bgClass: 'bg-[#FFB82E]',
@@ -21,6 +23,8 @@ export const FRUITS: FruitItem[] = [
   {
     id: 'jackfruit',
     name: 'JACKFRUIT',
+    weightGrams: 25,
+    priceInr: 200,
     colorName: 'Lime Splash',
     hexCode: '#D8E85A',
     bgClass: 'bg-[#D8E85A]',
@@ -38,11 +42,13 @@ export const FRUITS: FruitItem[] = [
   {
     id: 'chikoo',
     name: 'CHIKOO',
+    weightGrams: 25,
+    priceInr: 200,
     colorName: 'Cocoa Ink',
     hexCode: '#29231F',
     bgClass: 'bg-[#29231F]',
     textClass: 'text-[#F8EEDF]',
-    subTitle: 'Brown Sugar Caramel',
+    subTitle: 'Tropical Toffee Bliss',
     description: 'Rich sapodilla slices bursting with malty caramel and brown sugar tones, turned into an impossibly crispy indulgence.',
     nutrition: {
       calories: '120 kcal / pack',
@@ -55,6 +61,8 @@ export const FRUITS: FruitItem[] = [
   {
     id: 'banana',
     name: 'BANANA',
+    weightGrams: 25,
+    priceInr: 200,
     colorName: '3. Crispy Snack',
     hexCode: '#F16F52',
     bgClass: 'bg-[#F9EED9]',

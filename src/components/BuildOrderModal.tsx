@@ -22,8 +22,9 @@ export const BuildOrderModal: React.FC<BuildOrderModalProps> = ({
   const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
 
   const handleWhatsAppOrder = () => {
+    const total = fruit.priceInr * quantity;
     const text = encodeURIComponent(
-      `Hi Realbeber! I'd like to order ${quantity}x ${fruit.name} Pack(s) (${fruit.colorName} - 100% Real Freeze-Dried Fruit). Please share the price and delivery details!`
+      `Hi Realbeber! I'd like to order ${quantity}x ${fruit.name} (${fruit.weightGrams}g Pack - ₹${fruit.priceInr} each, Total ₹${total}). Please share the delivery details!`
     );
     window.open(`https://wa.me/919143169444?text=${text}`, '_blank');
   };
@@ -128,17 +129,20 @@ export const BuildOrderModal: React.FC<BuildOrderModalProps> = ({
           </div>
         </div>
 
-        {/* Bottom Bar: Fruit Name, 40G, and Caption on left, (X) close button on right */}
+        {/* Bottom Bar: Fruit Name, 25G, Price, and Caption on left, (X) close button on right */}
         <div className="pt-20 pb-6 px-6 bg-white flex items-center justify-between">
           <div className="space-y-1 pr-3">
-            <div className="flex items-baseline gap-2.5">
+            <div className="flex items-baseline gap-2">
               <span className="font-heading font-black text-2xl text-neutral-900 tracking-tight leading-none uppercase">
                 {fruit.name}
               </span>
               <div className="flex items-baseline gap-0.5 text-neutral-500">
-                <span className="font-heading font-black text-lg leading-none">40</span>
+                <span className="font-heading font-black text-lg leading-none">{fruit.weightGrams}</span>
                 <span className="font-heading font-bold text-xs uppercase">G</span>
               </div>
+              <span className="font-heading font-black text-lg text-amber-700 leading-none">
+                · ₹{fruit.priceInr}
+              </span>
             </div>
             <p className="text-xs text-neutral-600 font-sans leading-snug">
               {fruit.subTitle}. 100% natural crunch.

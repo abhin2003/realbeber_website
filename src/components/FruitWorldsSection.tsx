@@ -136,8 +136,9 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
 
   const handleWhatsAppOrder = (fruit: FruitItem) => {
     const qty = quantities[fruit.id] || 1;
+    const total = fruit.priceInr * qty;
     const text = encodeURIComponent(
-      `Hi Realbeber! I'd like to order ${qty}x ${fruit.name} Pack(s) (100% Real Freeze-Dried Fruit). Please share the price and delivery information.`
+      `Hi Realbeber! I'd like to order ${qty}x ${fruit.name} (${fruit.weightGrams}g Pack - ₹${fruit.priceInr} each, Total ₹${total}). Please share delivery details.`
     );
     window.open(`https://wa.me/919143169444?text=${text}`, '_blank');
   };
@@ -149,25 +150,10 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
       className="relative py-14 sm:py-16 lg:py-20 bg-[#F8EEDF] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8 sm:mb-12 text-center">
-        {/* Section Heading with hand-drawn yellow loop behind "FRUIT" */}
-        <div className="relative inline-block max-w-full">
-          <svg
-            viewBox="0 0 240 85"
-            className="absolute -top-2 sm:-top-3 left-[20%] sm:left-[27%] w-[100px] sm:w-[170px] pointer-events-none text-[#FFB82E] overflow-visible z-0"
-          >
-            <path
-              d="M10 45 C15 15, 120 10, 220 20 C235 50, 180 75, 70 75 C15 75, 5 55, 30 35 C70 15, 170 20, 230 40"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <h2 className="font-heading font-black text-[26px] min-[375px]:text-3xl sm:text-5xl lg:text-6xl text-[#29231F] tracking-tight uppercase relative z-10 leading-[1.02]">
-            FOUR INTERACTIVE FRUIT WORLDS
-          </h2>
-        </div>
+        {/* Section Heading */}
+        <h2 className="font-heading font-black text-[26px] min-[375px]:text-3xl sm:text-5xl lg:text-6xl text-[#29231F] tracking-tight uppercase relative z-10 leading-[1.02]">
+          FOUR INTERACTIVE FRUIT WORLDS
+        </h2>
         <p className="text-xs sm:text-sm text-[#29231F]/70 mt-2.5 sm:mt-3 max-w-lg mx-auto">
           <span className="lg:hidden">Tap any world to experience individual flavor profiles, crunch ratings, and pure single-ingredient craftsmanship.</span>
           <span className="hidden lg:inline">Hover or tap any world to experience individual flavor profiles, crunch ratings, and pure single-ingredient craftsmanship.</span>
@@ -313,17 +299,22 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                 </div>
 
                 {/* Bottom White Bar */}
-                <div className="bg-white text-neutral-900 p-3 sm:p-5 sm:pt-4 min-h-[82px] sm:min-h-[96px] flex items-center justify-between gap-2 border-t border-black/5 rounded-b-[20px] sm:rounded-b-[32px] relative z-20">
-                  <div className="space-y-0.5 sm:space-y-1 min-w-0 pr-0.5 sm:pr-3">
-                    <div className="flex items-baseline gap-1 sm:gap-2.5 whitespace-nowrap">
-                      <h3 className="font-heading font-black text-[13px] min-[400px]:text-sm sm:text-2xl text-neutral-900 tracking-tight leading-none uppercase">
+                <div className="bg-white text-neutral-900 p-3 sm:p-5 sm:pt-4 min-h-[96px] sm:min-h-[112px] flex items-center justify-between gap-2 sm:gap-3 border-t border-black/5 rounded-b-[20px] sm:rounded-b-[32px] relative z-20">
+                  <div className="flex-1 space-y-1 min-w-0 pr-0.5 sm:pr-1">
+                    <div className="flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap">
+                      <h3 className="font-heading font-black text-[13px] min-[400px]:text-sm sm:text-xl xl:text-2xl text-neutral-900 tracking-tight leading-none uppercase">
                         {fruit.name}
                       </h3>
                       <div className="flex items-baseline gap-0.5 text-neutral-500 shrink-0">
-                        <span className="font-heading font-black text-[11px] sm:text-lg leading-none">40</span>
+                        <span className="font-heading font-black text-[11px] sm:text-base xl:text-lg leading-none">
+                          {fruit.weightGrams}
+                        </span>
                         <span className="font-heading font-bold text-[9px] sm:text-xs uppercase">G</span>
                       </div>
                     </div>
+                    <p className="font-heading font-black text-xs sm:text-base text-amber-700 leading-none">
+                      ₹{fruit.priceInr}
+                    </p>
                     <p className="text-[10px] sm:text-xs text-neutral-600 font-sans leading-snug line-clamp-2 sm:line-clamp-none">
                       {fruit.subTitle}. 100% natural crunch.
                     </p>

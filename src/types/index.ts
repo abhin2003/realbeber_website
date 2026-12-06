@@ -11,6 +11,8 @@ export interface AssetPlaceholderConfig {
 export interface FruitItem {
   id: 'mango' | 'jackfruit' | 'chikoo' | 'banana';
   name: string;
+  weightGrams: number;
+  priceInr: number;
   colorName: string;
   hexCode: string;
   bgClass: string;

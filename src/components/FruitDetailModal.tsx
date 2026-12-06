@@ -65,7 +65,7 @@ export const FruitDetailModal: React.FC<FruitDetailModalProps> = ({
                 {fruit.name}
               </h3>
               <p className="text-xs text-amber-800 font-bold mt-0.5">
-                {fruit.subTitle}
+                {fruit.subTitle} · {fruit.weightGrams}g Pack · ₹{fruit.priceInr}
               </p>
             </div>
 
