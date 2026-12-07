@@ -15,8 +15,8 @@ const FRUIT_MEDIA: Record<
   { video: string; poster: string; cardBg: string }
 > = {
   mango: {
-    video: '/assets/fruit-mango.mp4',
-    poster: '/assets/fruit-mango-poster.webp',
+    video: '/assets/fruit-mango.mp4?v=2',
+    poster: '/assets/fruit-mango-poster.webp?v=2',
     cardBg: '#E27301',
   },
   jackfruit: {
