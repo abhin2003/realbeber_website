@@ -44,10 +44,10 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
   const [activeFruitIndex, setActiveFruitIndex] = useState<number>(1);
   const [openOrderFruitId, setOpenOrderFruitId] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({
-    mango: 1,
-    jackfruit: 1,
-    chikoo: 1,
-    banana: 1,
+    mango: 0,
+    jackfruit: 0,
+    chikoo: 0,
+    banana: 0,
   });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -129,15 +129,41 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
   const handleUpdateQuantity = (fruitId: string, delta: number) => {
     setQuantities((prev) => ({
       ...prev,
-      [fruitId]: Math.max(1, (prev[fruitId] || 1) + delta),
+      [fruitId]: Math.max(0, (prev[fruitId] || 0) + delta),
     }));
   };
 
-  const handleWhatsAppOrder = (fruit: FruitItem) => {
-    const qty = quantities[fruit.id] || 1;
-    const total = fruit.priceInr * qty;
+  const handleOpenOrderCard = (fruitId: string) => {
+    setOpenOrderFruitId(fruitId);
+    setQuantities((prev) => ({
+      ...prev,
+      [fruitId]: prev[fruitId] > 0 ? prev[fruitId] : 1,
+    }));
+  };
+
+  const handleWhatsAppOrder = (activeFruit: FruitItem) => {
+    const selectedItems = FRUITS.map((item) => ({
+      fruit: item,
+      qty:
+        quantities[item.id] > 0
+          ? quantities[item.id]
+          : item.id === activeFruit.id
+          ? 1
+          : 0,
+    })).filter((entry) => entry.qty > 0);
+
+    const lines = selectedItems.map(({ fruit: item, qty }) => {
+      const subtotal = item.priceInr * qty;
+      return `• ${qty}x ${item.name} (${item.weightGrams}g Pack) - ₹${item.priceInr} each = ₹${subtotal}`;
+    });
+
+    const grandTotal = selectedItems.reduce(
+      (sum, { fruit: item, qty }) => sum + item.priceInr * qty,
+      0
+    );
+
     const text = encodeURIComponent(
-      `Hi Realbeber! I'd like to order ${qty}x ${fruit.name} (${fruit.weightGrams}g Pack - ₹${fruit.priceInr} each, Total ₹${total}). Please share delivery details.`
+      `Hi Realbeber! I'd like to order:\n${lines.join('\n')}\n\nTotal: ₹${grandTotal}\nPlease share delivery details.`
     );
     window.open(`https://wa.me/919143169444?text=${text}`, '_blank');
   };
@@ -167,7 +193,15 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
             const isOrderOpen = openOrderFruitId === fruit.id;
             const assetConfig = getAssetSpec(fruit.id);
             const media = FRUIT_MEDIA[fruit.id];
-            const qty = quantities[fruit.id] || 1;
+            const qty = quantities[fruit.id] || 0;
+            const totalPacks = FRUITS.reduce(
+              (sum, item) => sum + (quantities[item.id] || 0),
+              0
+            );
+            const totalAmount = FRUITS.reduce(
+              (sum, item) => sum + (quantities[item.id] || 0) * item.priceInr,
+              0
+            );
 
             return (
               <div
@@ -288,7 +322,9 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                       </button>
 
                       <p className="text-[9px] sm:text-[11px] text-neutral-400 text-center mt-1.5 sm:mt-2.5 leading-snug font-sans">
-                        We&apos;ll reply via WhatsApp with the price and delivery information.
+                        {totalPacks > 0
+                          ? `Cart: ${totalPacks} pack${totalPacks > 1 ? 's' : ''} (₹${totalAmount}) • Sent together via WhatsApp.`
+                          : "We'll reply via WhatsApp with the price and delivery information."}
                       </p>
                     </div>
                   )}
@@ -332,13 +368,18 @@ export const FruitWorldsSection: React.FC<FruitWorldsProps> = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveFruitIndex(idx);
-                        setOpenOrderFruitId(fruit.id);
+                        handleOpenOrderCard(fruit.id);
                       }}
-                      className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#C5E838] border-2 sm:border-[2.5px] border-black text-black hover:scale-105 active:scale-90 flex items-center justify-center transition-all shadow-md cursor-pointer shrink-0 group"
+                      className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#C5E838] border-2 sm:border-[2.5px] border-black text-black hover:scale-105 active:scale-90 flex items-center justify-center transition-all shadow-md cursor-pointer shrink-0 group relative"
                       aria-label={`Open Order for ${fruit.name}`}
                       title="Build your order"
                     >
                       <Plus size={18} strokeWidth={2.5} className="sm:w-6 sm:h-6 group-hover:rotate-90 transition-transform duration-200" />
+                      {qty > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-black text-[#C5E838] font-mono font-bold text-[10px] flex items-center justify-center">
+                          {qty}
+                        </span>
+                      )}
                     </button>
                   )}
                 </div>
